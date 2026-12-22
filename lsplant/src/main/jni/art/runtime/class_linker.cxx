@@ -194,6 +194,10 @@ private:
                 "lsplant_bridge_get_optimized_code_for");
             get_optimized_code_for =
                 GetOptimizedCodeFor_ ? &GetOptimizedCodeFor_ : &GetOptimizedCodeForL_;
+            // Clang 24 warns on [[gnu::naked]] lambdas with a non-void return type even though
+            // inline asm owns the return path.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type"
             return [] [[gnu::naked]] (ArtMethod * method) static -> void * {
                 asm volatile(R"(
                     pushl   %ebx
@@ -230,6 +234,7 @@ private:
                     .previous
                 )");
             }(method);
+#pragma clang diagnostic pop
         } else if (GetOptimizedCodeFor_) [[likely]] {
             return GetOptimizedCodeFor_(method);
         } else {
