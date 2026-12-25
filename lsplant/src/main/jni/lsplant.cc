@@ -675,7 +675,9 @@ void *GenerateTrampolineFor(art::ArtMethod *hook) {
                 trampoline_lock.notify_all();
                 return nullptr;
             }
-            count = 0;
+            // Leave the first slot empty. ART takes the word in front of an entry point for a code
+            // size when it walks a stack, and in front of the page there is no saying what is.
+            count = 1;
             tl.address = address;
             kPageSize == 16384 ? tl.count16k = count + 1 : tl.count4k = count + 1;
             trampoline_pool.store(tl.address, std::memory_order_release);
